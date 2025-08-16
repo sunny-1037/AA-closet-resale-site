@@ -1,0 +1,712 @@
+import React, { useState, useEffect } from 'react';
+import { Search, ShoppingCart, Plus, X, Edit2, Trash2, Eye, EyeOff } from 'lucide-react';
+
+const ResaleWebsite = () => {
+  // State management
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
+  const [loginData, setLoginData] = useState({ username: '', password: '' });
+  const [categories, setCategories] = useState([
+    'Womens Clothing', 'Girls Clothing', 'Shoes', 'Boots', 'Running Shoes',
+    'Jackets', 'Jewelry', 'Necklaces', 'Earrings', 'Bracelets',
+    'Bags & Purses', 'Accessories', 'Home Items', 'Electronics', '$5 Listings', 'Other'
+  ]);
+  const [listings, setListings] = useState([]);
+  const [cart, setCart] = useState([]);
+  const [showCart, setShowCart] = useState(false);
+  const [showAddListing, setShowAddListing] = useState(false);
+  const [showAddCategory, setShowAddCategory] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [newListing, setNewListing] = useState({
+    title: '', description: '', price: '', category: '', image: ''
+  });
+  const [newCategory, setNewCategory] = useState('');
+  const [checkoutData, setCheckoutData] = useState({
+    fullName: '', address: '', city: '', state: '', zip: '',
+    phone: '', email: '', localPickup: false
+  });
+  const [showCheckout, setShowCheckout] = useState(false);
+  const [leadFormData, setLeadFormData] = useState({
+    name: '', email: '', phone: ''
+  });
+
+  // Sample data for demonstration
+  useEffect(() => {
+    if (listings.length === 0) {
+      setListings([
+        {
+          id: 1,
+          title: "Designer Handbag",
+          description: "Beautiful pre-loved designer handbag in excellent condition",
+          price: 45,
+          category: "Bags & Purses",
+          image: "https://via.placeholder.com/300x300?text=Designer+Bag",
+          dateAdded: new Date()
+        },
+        {
+          id: 2,
+          title: "Girls Summer Dress",
+          description: "Cute floral dress, size 8, perfect for summer",
+          price: 5,
+          category: "$5 Listings",
+          image: "https://via.placeholder.com/300x300?text=Summer+Dress",
+          dateAdded: new Date()
+        },
+        {
+          id: 3,
+          title: "Running Shoes",
+          description: "Nike running shoes, size 7, lightly worn",
+          price: 35,
+          category: "Running Shoes",
+          image: "https://via.placeholder.com/300x300?text=Running+Shoes",
+          dateAdded: new Date()
+        }
+      ]);
+    }
+  }, [listings.length]);
+
+  // Authentication
+  const handleLogin = (e) => {
+    e.preventDefault();
+    // Simple authentication (in production, use proper auth)
+    if (loginData.username === 'alexia' && loginData.password === 'angelcloset2024') {
+      setIsLoggedIn(true);
+      setShowLogin(false);
+      setLoginData({ username: '', password: '' });
+    } else {
+      alert('Invalid credentials');
+    }
+  };
+
+  // Listing management
+  const addListing = (e) => {
+    e.preventDefault();
+    const listing = {
+      id: Date.now(),
+      ...newListing,
+      price: parseFloat(newListing.price),
+      dateAdded: new Date()
+    };
+    setListings([listing, ...listings]);
+    setNewListing({ title: '', description: '', price: '', category: '', image: '' });
+    setShowAddListing(false);
+  };
+
+  const deleteListing = (id) => {
+    setListings(listings.filter(listing => listing.id !== id));
+  };
+
+  // Category management
+  const addCategory = (e) => {
+    e.preventDefault();
+    if (newCategory && !categories.includes(newCategory)) {
+      setCategories([...categories, newCategory]);
+      setNewCategory('');
+      setShowAddCategory(false);
+    }
+  };
+
+  // Cart functionality
+  const addToCart = (listing) => {
+    setCart([...cart, listing]);
+  };
+
+  const removeFromCart = (id) => {
+    setCart(cart.filter(item => item.id !== id));
+  };
+
+  const calculateTotal = () => {
+    return cart.reduce((total, item) => {
+      if (item.category === '$5 Listings') {
+        const fiveListingsCount = cart.filter(cartItem => cartItem.category === '$5 Listings').length;
+        if (fiveListingsCount >= 5) return total + 3;
+        if (fiveListingsCount >= 2) return total + 4;
+        return total + 5;
+      }
+      return total + item.price;
+    }, 0);
+  };
+
+  // Filter listings
+  const filteredListings = listings.filter(listing => {
+    const matchesSearch = listing.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         listing.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = !selectedCategory || listing.category === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  // Checkout
+  const handleCheckout = (e) => {
+    e.preventDefault();
+    const orderDetails = {
+      items: cart,
+      total: calculateTotal(),
+      customer: checkoutData,
+      orderDate: new Date()
+    };
+    
+    // In production, send to reachABM@outlook.com
+    console.log('Order submitted:', orderDetails);
+    alert('Order submitted! You will receive an email confirmation. Please send payment via Venmo to complete your order.');
+    setCart([]);
+    setShowCheckout(false);
+    setCheckoutData({
+      fullName: '', address: '', city: '', state: '', zip: '',
+      phone: '', email: '', localPickup: false
+    });
+  };
+
+  // Lead form submission
+  const handleLeadSubmission = (e) => {
+    e.preventDefault();
+    // In production, send to info@abmize.com
+    console.log('Lead submitted:', leadFormData);
+    alert('Thank you! We\'ll send you all the details to get started.');
+    setLeadFormData({ name: '', email: '', phone: '' });
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 to-green-50">
+      {/* Header */}
+      <header className="bg-white shadow-lg border-b-4 border-pink-300">
+        <div className="max-w-7xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              {/* Logo placeholder - replace with actual logo */}
+              <div className="w-12 h-12 bg-gradient-to-br from-pink-400 to-orange-400 rounded-full flex items-center justify-center">
+                <span className="text-white font-bold text-xl">A</span>
+              </div>
+              <h1 className="text-3xl font-bold bg-gradient-to-r from-pink-500 to-orange-500 bg-clip-text text-transparent">
+                Alexia's Angel Closet
+              </h1>
+            </div>
+            
+            <div className="flex items-center space-x-4">
+              <button
+                onClick={() => setShowCart(true)}
+                className="relative bg-pink-500 text-white p-2 rounded-full hover:bg-pink-600 transition-colors"
+              >
+                <ShoppingCart className="w-6 h-6" />
+                {cart.length > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-orange-500 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center">
+                    {cart.length}
+                  </span>
+                )}
+              </button>
+              
+              {isLoggedIn && (
+                <div className="flex space-x-2">
+                  <button
+                    onClick={() => setShowAddListing(true)}
+                    className="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors flex items-center space-x-2"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Add Listing</span>
+                  </button>
+                  <button
+                    onClick={() => setIsLoggedIn(false)}
+                    className="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors"
+                  >
+                    Logout
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero Section */}
+      <section className="bg-gradient-to-r from-pink-400 via-orange-400 to-green-300 text-white py-16">
+        <div className="max-w-7xl mx-auto px-4 text-center">
+          <h2 className="text-6xl font-bold mb-8 drop-shadow-lg">
+            Quality pre-loved items at angelic prices
+          </h2>
+          
+          {/* Search Bar */}
+          <div className="max-w-2xl mx-auto relative">
+            <input
+              type="text"
+              placeholder="Search for items..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full px-6 py-4 text-lg text-gray-800 rounded-full pl-12 shadow-xl"
+            />
+            <Search className="absolute left-4 top-4 w-6 h-6 text-gray-500" />
+          </div>
+        </div>
+      </section>
+
+      {/* Categories Section */}
+      <section className="py-12 bg-white">
+        <div className="max-w-7xl mx-auto px-4">
+          <h3 className="text-4xl font-bold text-center mb-8 text-gray-800">Categories</h3>
+          
+          {isLoggedIn && (
+            <div className="text-center mb-6">
+              <button
+                onClick={() => setShowAddCategory(true)}
+                className="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-colors"
+              >
+                Add New Category
+              </button>
+            </div>
+          )}
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
+            <button
+              onClick={() => setSelectedCategory('')}
+              className={`p-4 rounded-lg text-center font-semibold transition-all ${
+                selectedCategory === '' 
+                  ? 'bg-pink-500 text-white shadow-lg transform scale-105' 
+                  : 'bg-pink-100 text-pink-700 hover:bg-pink-200'
+              }`}
+            >
+              All Items
+            </button>
+            {categories.map((category, index) => (
+              <button
+                key={index}
+                onClick={() => setSelectedCategory(category)}
+                className={`p-4 rounded-lg text-center font-semibold transition-all ${
+                  selectedCategory === category 
+                    ? 'bg-orange-500 text-white shadow-lg transform scale-105' 
+                    : 'bg-orange-100 text-orange-700 hover:bg-orange-200'
+                }`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* $5 Listings Special */}
+      <section className="py-8 bg-gradient-to-r from-green-300 to-pink-300">
+        <div className="max-w-7xl mx-auto px-4 text-center">
+          <h3 className="text-3xl font-bold text-white mb-4">$5 Listings Special!</h3>
+          <p className="text-xl text-white">
+            Items in $5 section: $5 each • 2+ items: $4 each • 5+ items: $3 each
+          </p>
+        </div>
+      </section>
+
+      {/* Free Shipping Banner */}
+      <section className="py-6 bg-pink-500 text-white text-center">
+        <h3 className="text-2xl font-bold">Free Shipping on Orders $75+</h3>
+      </section>
+
+      {/* Latest Items */}
+      <section className="py-12 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4">
+          <h3 className="text-4xl font-bold text-center mb-8 text-gray-800">
+            {selectedCategory ? `${selectedCategory} Items` : 'Latest Items'}
+          </h3>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {filteredListings.map((listing) => (
+              <div key={listing.id} className="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+                <img 
+                  src={listing.image} 
+                  alt={listing.title}
+                  className="w-full h-48 object-cover"
+                />
+                <div className="p-4">
+                  <h4 className="text-xl font-bold text-gray-800 mb-2">{listing.title}</h4>
+                  <p className="text-gray-600 mb-3">{listing.description}</p>
+                  <div className="flex justify-between items-center">
+                    <span className="text-2xl font-bold text-pink-600">${listing.price}</span>
+                    <div className="flex space-x-2">
+                      <button
+                        onClick={() => addToCart(listing)}
+                        className="bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors"
+                      >
+                        Add to Cart
+                      </button>
+                      {isLoggedIn && (
+                        <button
+                          onClick={() => deleteListing(listing.id)}
+                          className="bg-red-500 text-white p-2 rounded-lg hover:bg-red-600 transition-colors"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Sponsored Ad Section */}
+      <section className="py-16 bg-gradient-to-r from-purple-400 to-pink-400 relative overflow-hidden">
+        <div className="absolute inset-0 opacity-10">
+          <div className="w-full h-full bg-gradient-to-br from-white to-transparent"></div>
+        </div>
+        <div className="max-w-4xl mx-auto px-4 text-center relative z-10">
+          <h3 className="text-5xl font-bold text-white mb-6 font-serif">
+            Got a Dream? We've Got the Plan.
+          </h3>
+          <p className="text-2xl text-white mb-8">
+            Youth & women entrepreneurs—learn, launch, and get funding for your business!
+          </p>
+          
+          <form onSubmit={handleLeadSubmission} className="max-w-md mx-auto bg-white p-8 rounded-2xl shadow-2xl">
+            <h4 className="text-2xl font-bold text-gray-800 mb-6">Get Started Today!</h4>
+            <div className="space-y-4">
+              <input
+                type="text"
+                placeholder="Your Name"
+                value={leadFormData.name}
+                onChange={(e) => setLeadFormData({...leadFormData, name: e.target.value})}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                required
+              />
+              <input
+                type="email"
+                placeholder="Your Email"
+                value={leadFormData.email}
+                onChange={(e) => setLeadFormData({...leadFormData, email: e.target.value})}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                required
+              />
+              <input
+                type="tel"
+                placeholder="Your Phone Number"
+                value={leadFormData.phone}
+                onChange={(e) => setLeadFormData({...leadFormData, phone: e.target.value})}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                required
+              />
+              <button
+                type="submit"
+                className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white py-3 rounded-lg font-bold text-lg hover:from-purple-600 hover:to-pink-600 transition-all transform hover:scale-105"
+              >
+                Send Me The Details!
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      {/* Login Section (Bottom) */}
+      {!isLoggedIn && (
+        <div className="fixed bottom-4 right-4">
+          <button
+            onClick={() => setShowLogin(true)}
+            className="bg-gray-600 text-white p-3 rounded-full hover:bg-gray-700 transition-colors shadow-lg"
+          >
+            <Eye className="w-6 h-6" />
+          </button>
+        </div>
+      )}
+
+      {/* Modals */}
+      {showLogin && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white p-8 rounded-lg max-w-md w-full mx-4">
+            <h3 className="text-2xl font-bold mb-4">Admin Login</h3>
+            <form onSubmit={handleLogin}>
+              <input
+                type="text"
+                placeholder="Username"
+                value={loginData.username}
+                onChange={(e) => setLoginData({...loginData, username: e.target.value})}
+                className="w-full px-4 py-2 border rounded-lg mb-4 focus:ring-2 focus:ring-pink-500"
+                required
+              />
+              <input
+                type="password"
+                placeholder="Password"
+                value={loginData.password}
+                onChange={(e) => setLoginData({...loginData, password: e.target.value})}
+                className="w-full px-4 py-2 border rounded-lg mb-4 focus:ring-2 focus:ring-pink-500"
+                required
+              />
+              <div className="flex space-x-2">
+                <button
+                  type="submit"
+                  className="flex-1 bg-pink-500 text-white py-2 rounded-lg hover:bg-pink-600"
+                >
+                  Login
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowLogin(false)}
+                  className="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {showAddListing && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white p-8 rounded-lg max-w-md w-full mx-4 max-h-96 overflow-y-auto">
+            <h3 className="text-2xl font-bold mb-4">Add New Listing</h3>
+            <form onSubmit={addListing}>
+              <input
+                type="text"
+                placeholder="Title"
+                value={newListing.title}
+                onChange={(e) => setNewListing({...newListing, title: e.target.value})}
+                className="w-full px-4 py-2 border rounded-lg mb-4 focus:ring-2 focus:ring-green-500"
+                required
+              />
+              <textarea
+                placeholder="Description"
+                value={newListing.description}
+                onChange={(e) => setNewListing({...newListing, description: e.target.value})}
+                className="w-full px-4 py-2 border rounded-lg mb-4 focus:ring-2 focus:ring-green-500"
+                rows="3"
+                required
+              />
+              <input
+                type="number"
+                step="0.01"
+                placeholder="Price"
+                value={newListing.price}
+                onChange={(e) => setNewListing({...newListing, price: e.target.value})}
+                className="w-full px-4 py-2 border rounded-lg mb-4 focus:ring-2 focus:ring-green-500"
+                required
+              />
+              <select
+                value={newListing.category}
+                onChange={(e) => setNewListing({...newListing, category: e.target.value})}
+                className="w-full px-4 py-2 border rounded-lg mb-4 focus:ring-2 focus:ring-green-500"
+                required
+              >
+                <option value="">Select Category</option>
+                {categories.map((cat, index) => (
+                  <option key={index} value={cat}>{cat}</option>
+                ))}
+              </select>
+              <input
+                type="url"
+                placeholder="Image URL"
+                value={newListing.image}
+                onChange={(e) => setNewListing({...newListing, image: e.target.value})}
+                className="w-full px-4 py-2 border rounded-lg mb-4 focus:ring-2 focus:ring-green-500"
+                required
+              />
+              <div className="flex space-x-2">
+                <button
+                  type="submit"
+                  className="flex-1 bg-green-500 text-white py-2 rounded-lg hover:bg-green-600"
+                >
+                  Add Listing
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowAddListing(false)}
+                  className="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {showAddCategory && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white p-8 rounded-lg max-w-md w-full mx-4">
+            <h3 className="text-2xl font-bold mb-4">Add New Category</h3>
+            <form onSubmit={addCategory}>
+              <input
+                type="text"
+                placeholder="Category Name"
+                value={newCategory}
+                onChange={(e) => setNewCategory(e.target.value)}
+                className="w-full px-4 py-2 border rounded-lg mb-4 focus:ring-2 focus:ring-purple-500"
+                required
+              />
+              <div className="flex space-x-2">
+                <button
+                  type="submit"
+                  className="flex-1 bg-purple-500 text-white py-2 rounded-lg hover:bg-purple-600"
+                >
+                  Add Category
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowAddCategory(false)}
+                  className="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {showCart && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white p-8 rounded-lg max-w-lg w-full mx-4 max-h-96 overflow-y-auto">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-2xl font-bold">Shopping Cart</h3>
+              <button
+                onClick={() => setShowCart(false)}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+            
+            {cart.length === 0 ? (
+              <p className="text-gray-600">Your cart is empty</p>
+            ) : (
+              <>
+                {cart.map((item, index) => (
+                  <div key={index} className="flex justify-between items-center py-2 border-b">
+                    <div>
+                      <h4 className="font-semibold">{item.title}</h4>
+                      <p className="text-sm text-gray-600">${item.price}</p>
+                    </div>
+                    <button
+                      onClick={() => removeFromCart(item.id)}
+                      className="text-red-500 hover:text-red-700"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+                
+                <div className="mt-4 p-4 bg-gray-100 rounded-lg">
+                  <div className="flex justify-between font-bold text-lg">
+                    <span>Total: ${calculateTotal().toFixed(2)}</span>
+                  </div>
+                  <p className="text-sm text-gray-600 mt-2">
+                    {calculateTotal() >= 75 ? 'Free shipping included!' : 'Add $' + (75 - calculateTotal()).toFixed(2) + ' for free shipping'}
+                  </p>
+                </div>
+                
+                <button
+                  onClick={() => { setShowCart(false); setShowCheckout(true); }}
+                  className="w-full mt-4 bg-pink-500 text-white py-2 rounded-lg hover:bg-pink-600"
+                >
+                  Checkout
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {showCheckout && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white p-8 rounded-lg max-w-md w-full mx-4 max-h-96 overflow-y-auto">
+            <h3 className="text-2xl font-bold mb-4">Checkout</h3>
+            <p className="text-sm text-gray-600 mb-4">
+              Order will be sent to reachABM@outlook.com and to your email. Pay via Venmo or cash for local pickup.
+            </p>
+            
+            <form onSubmit={handleCheckout}>
+              <input
+                type="text"
+                placeholder="Full Name"
+                value={checkoutData.fullName}
+                onChange={(e) => setCheckoutData({...checkoutData, fullName: e.target.value})}
+                className="w-full px-4 py-2 border rounded-lg mb-3 focus:ring-2 focus:ring-pink-500"
+                required
+              />
+              <input
+                type="text"
+                placeholder="Address"
+                value={checkoutData.address}
+                onChange={(e) => setCheckoutData({...checkoutData, address: e.target.value})}
+                className="w-full px-4 py-2 border rounded-lg mb-3 focus:ring-2 focus:ring-pink-500"
+                required={!checkoutData.localPickup}
+              />
+              <div className="flex space-x-2 mb-3">
+                <input
+                  type="text"
+                  placeholder="City"
+                  value={checkoutData.city}
+                  onChange={(e) => setCheckoutData({...checkoutData, city: e.target.value})}
+                  className="flex-1 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-pink-500"
+                  required={!checkoutData.localPickup}
+                />
+                <input
+                  type="text"
+                  placeholder="State"
+                  value={checkoutData.state}
+                  onChange={(e) => setCheckoutData({...checkoutData, state: e.target.value})}
+                  className="w-20 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-pink-500"
+                  required={!checkoutData.localPickup}
+                />
+                <input
+                  type="text"
+                  placeholder="ZIP"
+                  value={checkoutData.zip}
+                  onChange={(e) => setCheckoutData({...checkoutData, zip: e.target.value})}
+                  className="w-24 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-pink-500"
+                  required={!checkoutData.localPickup}
+                />
+              </div>
+              <input
+                type="tel"
+                placeholder="Phone Number"
+                value={checkoutData.phone}
+                onChange={(e) => setCheckoutData({...checkoutData, phone: e.target.value})}
+                className="w-full px-4 py-2 border rounded-lg mb-3 focus:ring-2 focus:ring-pink-500"
+                required
+              />
+              <input
+                type="email"
+                placeholder="Email"
+                value={checkoutData.email}
+                onChange={(e) => setCheckoutData({...checkoutData, email: e.target.value})}
+                className="w-full px-4 py-2 border rounded-lg mb-3 focus:ring-2 focus:ring-pink-500"
+                required
+              />
+              
+              <label className="flex items-center mb-4">
+                <input
+                  type="checkbox"
+                  checked={checkoutData.localPickup}
+                  onChange={(e) => setCheckoutData({...checkoutData, localPickup: e.target.checked})}
+                  className="mr-2"
+                />
+                <span className="text-sm">Local pickup in Milwaukee, WI (pay cash)</span>
+              </label>
+              
+              <div className="bg-gray-100 p-3 rounded-lg mb-4">
+                <p className="text-sm">
+                  Payment: {checkoutData.localPickup ? 'Cash on pickup' : 'Venmo (text 414-905-3325 for details)'}
+                </p>
+                <p className="font-semibold">Total: ${calculateTotal().toFixed(2)}</p>
+              </div>
+              
+              <div className="flex space-x-2">
+                <button
+                  type="submit"
+                  className="flex-1 bg-pink-500 text-white py-2 rounded-lg hover:bg-pink-600"
+                >
+                  Submit Order
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowCheckout(false)}
+                  className="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ResaleWebsite;
